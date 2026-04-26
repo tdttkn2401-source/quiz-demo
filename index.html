@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trắc Nghiệm Vui</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+      font-family: 'Segoe UI', sans-serif;
+      color: #fff;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 40px;
+      max-width: 560px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 3px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #e94560, #f5a623);
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+
+    .question-num {
+      font-size: 13px;
+      color: #f5a623;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: 22px;
+      line-height: 1.5;
+      margin-bottom: 28px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option {
+      background: rgba(255,255,255,0.07);
+      border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 14px 18px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 16px;
+      text-align: left;
+      color: #fff;
+    }
+    .option:hover:not(:disabled) {
+      background: rgba(255,255,255,0.15);
+      border-color: #f5a623;
+      transform: translateX(4px);
+    }
+    .option.correct {
+      background: rgba(39,174,96,0.3);
+      border-color: #27ae60;
+    }
+    .option.wrong {
+      background: rgba(231,76,60,0.3);
+      border-color: #e74c3c;
+    }
+
+    .feedback {
+      margin-top: 20px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      font-size: 15px;
+      line-height: 1.5;
+      display: none;
+    }
+    .feedback.show { display: block; }
+    .feedback.correct-fb { background: rgba(39,174,96,0.2); border-left: 4px solid #27ae60; }
+    .feedback.wrong-fb  { background: rgba(231,76,60,0.2);  border-left: 4px solid #e74c3c; }
+
+    .btn-next {
+      margin-top: 22px;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #e94560, #f5a623);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      transition: opacity 0.2s;
+    }
+    .btn-next:hover { opacity: 0.85; }
+    .btn-next.show { display: block; }
+
+    /* Result screen */
+    .result { text-align: center; }
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      border: 6px solid #f5a623;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      font-size: 36px;
+      font-weight: 700;
+      color: #f5a623;
+    }
+    .result h2 { font-size: 26px; margin-bottom: 10px; }
+    .result p  { color: rgba(255,255,255,0.7); margin-bottom: 28px; }
+    .btn-retry {
+      padding: 14px 36px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #e94560, #f5a623);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-retry:hover { opacity: 0.85; }
+  </style>
+</head>
+<body>
+<div class="card" id="quiz-card">
+  <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+  <div class="question-num" id="q-num">Câu 1 / 2</div>
+  <h2 id="question"></h2>
+  <div class="options" id="options"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="btn-next" id="btn-next">Câu tiếp theo ▶</button>
+</div>
+
+<script>
+const questions = [
+  {
+    question: "CPU trong máy tính có chức năng gì?",
+    options: [
+      "Lưu trữ dữ liệu lâu dài",
+      "Xử lý và điều khiển các hoạt động của máy tính",
+      "Hiển thị hình ảnh lên màn hình",
+      "Kết nối máy tính với internet"
+    ],
+    correct: 1,
+    explain: "CPU (Central Processing Unit) là bộ xử lý trung tâm, đóng vai trò 'bộ não' của máy tính — xử lý tính toán và điều phối mọi hoạt động."
+  },
+  {
+    question: "Đơn vị nào dùng để đo dung lượng lưu trữ của ổ cứng?",
+    options: [
+      "MHz",
+      "Pixel",
+      "Gigabyte (GB)",
+      "Watt"
+    ],
+    correct: 2,
+    explain: "Dung lượng lưu trữ được đo bằng byte và các bội số của nó: KB → MB → GB → TB. MHz đo tốc độ xử lý, Pixel đo độ phân giải, Watt đo công suất."
+  }
+];
+
+let current = 0, score = 0;
+
+function load() {
+  const q = questions[current];
+  document.getElementById('progress').style.width = (current / questions.length * 100) + '%';
+  document.getElementById('q-num').textContent = `Câu ${current + 1} / ${questions.length}`;
+  document.getElementById('question').textContent = q.question;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('btn-next').className = 'btn-next';
+
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  q.options.forEach((text, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = String.fromCharCode(65 + i) + '. ' + text;
+    btn.onclick = () => answer(i);
+    opts.appendChild(btn);
+  });
+}
+
+function answer(idx) {
+  const q = questions[current];
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(b => b.disabled = true);
+  opts[q.correct].classList.add('correct');
+
+  const fb = document.getElementById('feedback');
+  if (idx === q.correct) {
+    score++;
+    opts[idx].classList.add('correct');
+    fb.className = 'feedback correct-fb show';
+    fb.textContent = '✅ Chính xác! ' + q.explain;
+  } else {
+    opts[idx].classList.add('wrong');
+    fb.className = 'feedback wrong-fb show';
+    fb.textContent = '❌ Chưa đúng. ' + q.explain;
+  }
+
+  const next = document.getElementById('btn-next');
+  next.className = 'btn-next show';
+  next.textContent = current + 1 < questions.length ? 'Câu tiếp theo ▶' : 'Xem kết quả 🏆';
+  next.onclick = () => {
+    current++;
+    if (current < questions.length) load();
+    else showResult();
+  };
+}
+
+function showResult() {
+  document.getElementById('progress').style.width = '100%';
+  const card = document.getElementById('quiz-card');
+  const pct = Math.round(score / questions.length * 100);
+  const msg = score === questions.length
+    ? 'Xuất sắc! Em làm đúng tất cả! 🎉'
+    : score > 0 ? 'Cố gắng thêm nhé! Em đã hiểu được một phần rồi 💪'
+    : 'Ôn lại bài và thử lại nhé! 📚';
+
+  card.innerHTML = `
+    <div class="result">
+      <div class="score-circle">${score}/${questions.length}</div>
+      <h2>${msg}</h2>
+      <p>Em đạt ${pct}% số câu hỏi</p>
+      <button class="btn-retry" onclick="location.reload()">Làm lại 🔄</button>
+    </div>`;
+}
+
+load();
+</script>
+</body>
+</html>
